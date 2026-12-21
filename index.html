@@ -15,7 +15,7 @@
 
 		<strong>
 			<pre class="standout" data-clipboard-target>
-curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
+curl -sS https://raw.githubusercontent.com/zbigniewmatysek-tomtom/init.mac/main/install.sh | sh</pre>
 		</strong>
 
 		<p>Converts your MacOS into a productive programmers environment with:</p>
@@ -38,6 +38,12 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 		<h3><i class="nf nf-fa-window_maximize"></i> WINDOW MANAGEMENT</h3>
 		<ul>
 			<li><a href="https://github.com/nikitabobko/AeroSpace" target="_blank">Aerospace</a></li>
+			<li><a href="https://www.hammerspoon.org/" target="_blank">Hammerspoon</a></li>
+			<li><a href="https://swiftbar.app/" target="_blank">SwiftBar</a></li>
+		</ul>
+		<h3><i class="nf nf-fa-folder"></i> FILE MANAGER</h3>
+		<ul>
+			<li><a href="https://marta.sh/" target="_blank">Marta</a></li>
 		</ul>
 		<h3><i class="nf nf-fa-wrench"></i> DEVELOPMENT TOOLS</h3>
 		<ul>
@@ -46,11 +52,22 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 			<li><a href="https://nodejs.org/" target="_blank">NodeJS</a></li>
 			<li><a href="https://www.python.org/" target="_blank">Python</a></li>
 			<li><a href="https://www.shellcheck.net/">ShellCheck</a></li>
+			<li><a href="https://cli.github.com/" target="_blank">GitHub CLI</a></li>
+			<li><a href="https://github.com/BurntSushi/ripgrep" target="_blank">ripgrep</a></li>
+			<li><a href="https://jqlang.org/" target="_blank">jq</a></li>
+			<li><a href="https://www.usebruno.com/" target="_blank">Bruno</a></li>
 		</ul>
 		<h3><i class="nf nf-fa-pencil"></i> EDITORS</h3>
 		<ul>
 			<li><a href="https://neovim.io/" target="_blank">Neovim</a></li>
-			<li><a href="https://code.visualstudio.com/" target="_blank">VSCode</a></li>
+			<li><a href="https://t3.codes/" target="_blank">T3 Code</a></li>
+		</ul>
+		<h3><i class="nf nf-fa-comments"></i> AI, DESIGN AND COMMUNICATION</h3>
+		<ul>
+			<li><a href="https://claude.com/download" target="_blank">Claude</a> and <a href="https://claude.com/claude-code" target="_blank">Claude Code</a></li>
+			<li><a href="https://chatgpt.com/" target="_blank">ChatGPT</a></li>
+			<li><a href="https://www.figma.com/" target="_blank">Figma</a></li>
+			<li><a href="https://signal.org/" target="_blank">Signal</a></li>
 		</ul>
 		<h3><i class="nf nf-fa-globe"></i> BROWSERS</h3>
 		<ul>
@@ -65,6 +82,7 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 			<li><a href="#installation">Installation</a></li>
 			<li><a href="#shell-configuration">Shell configuration</a></li>
 			<li><a href="#default-keybindings">Default keybindings</a></li>
+			<li><a href="#marta-as-default-file-manager">Marta as default file manager</a></li>
 			<li><a href="#terminal-aliases">Terminal aliases</a></li>
 			<li><a href="#report-issues">Report issues</a></li>
 			<li><a href="#license">License</a></li>
@@ -81,7 +99,7 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 
 		<p>Run in terminal:
 		<pre data-clipboard-target>
-curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
+curl -sS https://raw.githubusercontent.com/zbigniewmatysek-tomtom/init.mac/main/install.sh | sh</pre>
 
 		<p>To see changes immediately, reload your shell:
 		<pre data-clipboard-target>source ~/.zshrc</pre></p>
@@ -96,17 +114,17 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 
 		<h2 id="default-keybindings">Default keybindings</h2>
 
-			<table>
+		<table>
 			<tr>
 				<td><kbd>Alt</kbd> + <kbd>/</kbd></td>
 				<td>Lay out windows in columns</td>
 			</tr>
 			<tr>
-				<td><kbd>Alt</kbd> + <kbd>1-10</kbd></td>
+				<td><kbd>Alt</kbd> + <kbd>1-9</kbd></td>
 				<td>Switch to workspace</td>
 			</tr>
 			<tr>
-				<td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1-10</kbd></td>
+				<td><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1-9</kbd> / <kbd>A-Z</kbd></td>
 				<td>Move active window to a workspace</td>
 			</tr>
 			<tr>
@@ -114,23 +132,34 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 				<td>Move focus to the window on the left</td>
 			</tr>
 			<tr>
-			<tr>
 				<td><kbd>Alt</kbd> + <kbd>&gt;</kbd></td>
 				<td>Move focus to the window on the right</td>
 			</tr>
-				<td><kbd>Cmd</kbd> + <kbd>w</kbd></td>
-				<td>Close window</td>
+			<tr>
+				<td><kbd>Alt</kbd> + <kbd>Tab</kbd></td>
+				<td>Switch to the previous workspace</td>
 			</tr>
 			<tr>
-				<td><kbd>Cmd</kbd> + <kbd>W</kbd></td>
-				<td>Close all windows but current</td>
+				<td><kbd>Alt</kbd> + middle click</td>
+				<td>Menu to move the window under the mouse to another workspace (Hammerspoon)</td>
 			</tr>
 			<tr>
 				<td><kbd>Ctrl</kbd> + <kbd>`</kbd></td>
 				<td>Toggle <a href="https://ghostty.org/docs/features#macos">quick terminal</a></td>
 			</tr>
 		</table>
-		<p>Aerospace keybinding are located in <code>~/.aerospace.toml</code></p>
+		<p>Aerospace keybindings are located in <code>~/.aerospace.toml</code>. New windows of Claude, Chrome, Slack and Teams go to workspaces 1, 2, 3 and 3 (Teams calls to 4). The SwiftBar menu shows the workspaces and has an "Organize windows" item that applies these rules to open windows.</p>
+		<p>AeroSpace, Hammerspoon and SwiftBar need Accessibility access: open each once and allow it in System Settings &gt; Privacy &amp; Security &gt; Accessibility.</p>
+
+		<h2 id="marta-as-default-file-manager">Marta as default file manager</h2>
+
+		<p>To open folders and "Show in Finder" in <a href="https://marta.sh/">Marta</a> instead of Finder, run:</p>
+		<pre data-clipboard-target>
+curl -fsSL https://raw.githubusercontent.com/zbigniewmatysek-tomtom/init.mac/main/scripts/marta-default.sh | sh</pre>
+		<p>Then log out and back in. The script also links a <code>marta</code> command into <code>~/.local/bin</code>, so <code>marta .</code> opens the current folder. Finder keeps running, because macOS needs it for the desktop.</p>
+		<p>To go back to Finder:</p>
+		<pre data-clipboard-target>
+curl -fsSL https://raw.githubusercontent.com/zbigniewmatysek-tomtom/init.mac/main/scripts/marta-default.sh | sh -s -- --revert</pre>
 
 
 		<h2 id="terminal-aliases">Terminal aliases</h2>
@@ -142,7 +171,7 @@ curl -sS https://initmac.falseinput.com/install.sh | sh</pre>
 		</table>
 
 		<h2 id="report-issues">Report issues</h2>
-		<p>Please report issues at <a href="https://github.com/falseinput/init.mac/issues">https://github.com/falseinput/init.mac/issues</a></p>
+		<p>Please report issues at <a href="https://github.com/zbigniewmatysek-tomtom/init.mac/issues">https://github.com/zbigniewmatysek-tomtom/init.mac/issues</a></p>
 
 		<h2 id="license">License</h2>
 

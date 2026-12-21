@@ -1,6 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC3010
 # shellcheck disable=SC3043
+# shellcheck disable=SC2016
 
 set -eu
 
@@ -9,6 +10,9 @@ if [ "${1-}" = "--debug" ]; then
     DEBUG=1
     echo "Running in debug mode"
 fi
+
+# Where configs (aerospace, hammerspoon, swiftbar, marta) are downloaded from.
+BASE_URL="${INITMAC_BASE_URL:-https://raw.githubusercontent.com/zbigniewmatysek-tomtom/init.mac/main}"
 
 
 is_installed() {
@@ -54,6 +58,42 @@ append_config_line() {
     fi
 }
 
+# install_cask "<App name in /Applications>" <cask>
+install_cask() {
+    local app="$1"
+    local cask="$2"
+
+    if ! is_app_installed "$app"; then
+        printf "Installing %s... " "$app"
+        run_command brew install --cask "$cask"
+        echo "Done!"
+    fi
+}
+
+# install_formula <command> <formula> "<Display name>"
+install_formula() {
+    local cmd="$1"
+    local formula="$2"
+    local name="$3"
+
+    if ! is_installed "$cmd"; then
+        printf "Installing %s... " "$name"
+        run_command brew install "$formula"
+        echo "Done!"
+    fi
+}
+
+# download_config <path in repo> <destination>; keeps an existing file
+download_config() {
+    local path="$1"
+    local dest="$2"
+
+    if [[ ! -f "$dest" ]]; then
+        mkdir -p "$(dirname "$dest")"
+        run_command curl -fsSL -o "$dest" "$BASE_URL/$path"
+    fi
+}
+
 
 ensure_supported_os() {
     if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -92,6 +132,10 @@ if ! is_installed brew; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
     echo "Done!"
 fi
+# A fresh Homebrew install is not on PATH yet
+if ! is_installed brew && [[ -x /opt/homebrew/bin/brew ]]; then
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
 if ! is_installed starship; then
     printf "Installing Starship... "
@@ -99,21 +143,33 @@ if ! is_installed starship; then
     echo "Done!"
 fi
 
-if ! is_app_installed Ghostty; then
-    printf "Installing Ghostty... "
-    run_command brew install --cask ghostty
-    echo "Done!"
-fi
+install_cask Ghostty ghostty
+
+
+# Window management
+install_cask SwiftBar swiftbar
+defaults write com.ameba.SwiftBar PluginDirectory "$HOME/.swiftbar"
+download_config configs/swiftbar/aerospace.10s.sh "$HOME/.swiftbar/aerospace.10s.sh"
+download_config configs/swiftbar/aerospace-organize.sh "$HOME/.swiftbar/aerospace-organize.sh"
+chmod +x "$HOME/.swiftbar/aerospace.10s.sh" "$HOME/.swiftbar/aerospace-organize.sh"
 
 if ! is_installed aerospace; then
+    printf "Installing AeroSpace... "
     run_command brew install --cask nikitabobko/tap/aerospace
-    
-    #check if config file exists, if not download default config
-    if [[ ! -f "$HOME/.aerospace.toml" ]]; then
-        run_command curl -o "$HOME/.aerospace.toml" "https://initmac.falseinput.com/configs/aerospace.toml"
-    fi
+    echo "Done!"
 fi
+download_config configs/aerospace.toml "$HOME/.aerospace.toml"
 
+install_cask Hammerspoon hammerspoon
+download_config configs/hammerspoon/init.lua "$HOME/.hammerspoon/init.lua"
+
+
+# File manager
+install_cask Marta marta
+download_config configs/marta/conf.marco "$HOME/Library/Application Support/org.yanex.marta/conf.marco"
+
+
+# Development tools
 if ! is_installed docker; then
     printf "Installing Docker... "
     run_command curl -sS "https://desktop.docker.com/mac/main/arm64/Docker.dmg" -o "/tmp/Docker.dmg"
@@ -122,33 +178,32 @@ if ! is_installed docker; then
     echo "Done!"
 fi
 
-if ! is_installed nvim; then
-    printf "Installing Neovim... "
-    run_command brew install neovim
+install_formula nvim neovim Neovim
+install_cask "T3 Code (Beta)" t3-code
+install_cask Bruno bruno
+
+if ! is_installed claude; then
+    printf "Installing Claude Code... "
+    run_command curl -fsSL https://claude.ai/install.sh | bash
     echo "Done!"
 fi
 
-if ! is_installed code && ! is_app_installed "Visual Studio Code"; then
-    printf "Installing Visual Studio Code... "
-    run_command brew install --cask visual-studio-code
-    echo "Done!"
-fi
 
-if ! is_app_installed "Firefox"; then
-    printf "Installing Firefox... "
-    run_command brew install --cask firefox
-    echo "Done!"
-fi
+# AI, design and communication
+install_cask Claude claude
+install_cask ChatGPT chatgpt
+install_cask Figma figma
+install_cask Signal signal
 
-if ! is_app_installed "Google Chrome"; then
-    printf "Installing Google Chrome... "
-    run_command brew install --cask google-chrome
-    echo "Done!"
-fi
+
+# Browsers
+install_cask Firefox firefox
+install_cask "Google Chrome" google-chrome
+
 
 printf "Configuring shell... "
 append_config_line "alias n=nvim" "$HOME/.zshrc"
-append_config_line "export PATH=\"$PATH:/Applications/Visual Studio Code.app/Contents/Resources/app/bin\"" "$HOME/.zshrc"
+append_config_line 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.zshrc"
 append_config_line "keybind = global:ctrl+\`=toggle_quick_terminal" "$HOME/Library/Application Support/com.mitchellh.ghostty/config"
 append_config_line 'eval "$(starship init zsh)"' "$HOME/.zshrc"
 append_config_line 'eval "$(~/.local/bin/mise activate zsh)"' "$HOME/.zshrc"
@@ -188,13 +243,12 @@ if ! is_installed shellcheck; then
     echo "Done!"
 fi
 
-if ! is_installed git; then
-    printf "Installing Git... "
-    run_command brew install git
-    echo "Done!"
-fi
+install_formula git git Git
+install_formula gh gh "GitHub CLI"
+install_formula rg ripgrep ripgrep
+install_formula jq jq jq
 
-if ! is_installed git-delta; then
+if ! is_installed delta; then
     printf "Installing git-delta... "
     run_command brew install git-delta
     echo "Done!"
@@ -205,11 +259,7 @@ if ! is_installed git-delta; then
     echo "Done!"
 fi
 
-if ! is_installed tlrc; then
-    printf "Installing tlrc... "
-    run_command brew install tlrc
-    echo "Done!"
-fi
+install_formula tldr tlrc tlrc
 
 if ! is_installed lsd; then
     printf "Installing lsd... "
@@ -223,3 +273,9 @@ echo ""
 echo "All done!"
 echo ""
 echo "To see changes immediately, run: source ~/.zshrc"
+echo ""
+echo "Next steps:"
+echo "  - Open AeroSpace, Hammerspoon and SwiftBar once and grant Accessibility access"
+echo "    (System Settings > Privacy & Security > Accessibility)."
+echo "  - To make Marta the default file manager instead of Finder, run:"
+echo "    curl -fsSL $BASE_URL/scripts/marta-default.sh | sh"
