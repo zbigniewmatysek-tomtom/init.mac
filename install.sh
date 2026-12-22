@@ -6,6 +6,7 @@
 set -eu
 
 DEBUG=0
+FAILED=""
 if [ "${1-}" = "--debug" ]; then
     DEBUG=1
     echo "Running in debug mode"
@@ -65,8 +66,12 @@ install_cask() {
 
     if ! is_app_installed "$app"; then
         printf "Installing %s... " "$app"
-        run_command brew install --cask "$cask"
-        echo "Done!"
+        if run_command brew install --cask "$cask"; then
+            echo "Done!"
+        else
+            echo "Failed!"
+            FAILED="$FAILED $app"
+        fi
     fi
 }
 
@@ -78,8 +83,12 @@ install_formula() {
 
     if ! is_installed "$cmd"; then
         printf "Installing %s... " "$name"
-        run_command brew install "$formula"
-        echo "Done!"
+        if run_command brew install "$formula"; then
+            echo "Done!"
+        else
+            echo "Failed!"
+            FAILED="$FAILED $name"
+        fi
     fi
 }
 
@@ -170,14 +179,7 @@ download_config configs/marta/conf.marco "$HOME/Library/Application Support/org.
 
 
 # Development tools
-if ! is_installed docker; then
-    printf "Installing Docker... "
-    run_command curl -sS "https://desktop.docker.com/mac/main/arm64/Docker.dmg" -o "/tmp/Docker.dmg"
-    run_command cp -R "/Volumes/Docker/Docker.app" /Applications
-    run_command rm /tmp/Docker.dmg
-    echo "Done!"
-fi
-
+install_cask Docker docker-desktop
 install_formula nvim neovim Neovim
 install_cask "T3 Code (Beta)" t3-code
 install_cask Bruno bruno
@@ -270,7 +272,12 @@ fi
 
 # Final message
 echo ""
-echo "All done!"
+if [ -n "$FAILED" ]; then
+    echo "Finished with errors. These failed to install:$FAILED"
+    echo "Re-run with --debug to see why."
+else
+    echo "All done!"
+fi
 echo ""
 echo "To see changes immediately, run: source ~/.zshrc"
 echo ""
