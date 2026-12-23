@@ -52,7 +52,8 @@ append_config_line() {
     local config="$1"
     local file="$2"
 
-    [[ -f "$file" ]] || return 0
+    mkdir -p "$(dirname "$file")"
+    touch "$file"
 
     if ! grep -Fxq "$config" "$file"; then
         echo "$config" >> "$file"
@@ -92,6 +93,44 @@ install_formula() {
     fi
 }
 
+# install_script <command> "<Display name>" <url> <shell> [args...]
+# Runs a curl | sh installer, then checks the command really is there:
+# a failed download pipes nothing into the shell, which still exits 0.
+install_script() {
+    local cmd="$1"
+    local name="$2"
+    local url="$3"
+    shift 3
+
+    if ! is_installed "$cmd"; then
+        printf "Installing %s... " "$name"
+        curl -fsSL "$url" 2>/dev/null | run_command "$@"
+        if is_installed "$cmd"; then
+            echo "Done!"
+        else
+            echo "Failed!"
+            FAILED="$FAILED $name"
+        fi
+    fi
+}
+
+# install_mise_tool <command> <tool> "<Display name>"
+install_mise_tool() {
+    local cmd="$1"
+    local tool="$2"
+    local name="$3"
+
+    if ! is_installed "$cmd"; then
+        printf "Installing %s... " "$name"
+        if is_installed mise && run_command mise use --global "$tool"; then
+            echo "Done!"
+        else
+            echo "Failed!"
+            FAILED="$FAILED $name"
+        fi
+    fi
+}
+
 # download_config <path in repo> <destination>; keeps an existing file
 download_config() {
     local path="$1"
@@ -123,6 +162,8 @@ echo "
 ensure_supported_os
 export HOMEBREW_NO_ANALYTICS=1
 export HOMEBREW_NO_AUTO_UPDATE=1
+# mise and Claude Code install into ~/.local/bin
+export PATH="$HOME/.local/bin:$PATH"
 
 printf "Installing Nerd Fonts... "
 install_fonts \
@@ -130,11 +171,7 @@ install_fonts \
   "$HOME/Library/Fonts"
 echo "Done!"
 
-if ! is_installed mise; then
-    printf "Installing Mise... "
-    run_command curl https://mise.run | sh
-    echo "Done!"
-fi
+install_script mise Mise https://mise.run sh
 
 if ! is_installed brew; then
     printf "Installing Homebrew... "
@@ -146,11 +183,7 @@ if ! is_installed brew && [[ -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
-if ! is_installed starship; then
-    printf "Installing Starship... "
-    run_command curl -sS https://starship.rs/install.sh | sh -s -- --yes
-    echo "Done!"
-fi
+install_script starship Starship https://starship.rs/install.sh sh -s -- --yes
 
 install_cask Ghostty ghostty
 
@@ -184,11 +217,7 @@ install_formula nvim neovim Neovim
 install_cask "T3 Code (Beta)" t3-code
 install_cask Bruno bruno
 
-if ! is_installed claude; then
-    printf "Installing Claude Code... "
-    run_command curl -fsSL https://claude.ai/install.sh | bash
-    echo "Done!"
-fi
+install_script claude "Claude Code" https://claude.ai/install.sh bash
 
 
 # AI, design and communication
@@ -213,37 +242,15 @@ echo "Done!"
 
 
 # Javascript
-if ! is_installed node; then
-    printf "Installing NodeJS... "
-    run_command mise use --global node@lts
-    echo "Done!"
-fi
-
-if ! is_installed pnpm; then
-    printf "Installing PNPM... "
-    run_command mise use --global pnpm
-    echo "Done!"
-fi
+install_mise_tool node node@lts NodeJS
+install_mise_tool pnpm pnpm PNPM
 
 # Python
-if ! is_installed python; then
-    printf "Installing Python... "
-    run_command mise use --global python@latest
-    echo "Done!"
-fi
-
-if ! is_installed uv; then
-    printf "Installing uv... "
-    run_command mise use --global uv
-    echo "Done!"
-fi
+install_mise_tool python python@latest Python
+install_mise_tool uv uv uv
 
 # Bash
-if ! is_installed shellcheck; then
-    printf "Installing ShellCheck... "
-    run_command mise use --global shellcheck
-    echo "Done!"
-fi
+install_mise_tool shellcheck shellcheck ShellCheck
 
 install_formula git git Git
 install_formula gh gh "GitHub CLI"
